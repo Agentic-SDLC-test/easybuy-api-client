@@ -5,6 +5,8 @@ const {
   validateSignup,
   validateProduct,
   validateCategory,
+  validateReview,
+  REVIEW_COMMENT_MAX_LENGTH,
   UserType,
   OrderStatus,
   PaymentType,
@@ -100,4 +102,14 @@ test("validateCategory returns the first failing message", () => {
     "Please upload the Catergory image"
   );
   assert.equal(validateCategory({ title: "Hats", description: "x", image: "a.png" }), null);
+});
+
+test("validateReview checks rating and comment length", () => {
+  assert.equal(validateReview({ rating: 0 }), "Please select a rating");
+  assert.equal(validateReview({ rating: 3.5 }), "Please select a rating");
+  assert.equal(validateReview({ rating: 5 }), null);
+  assert.equal(
+    validateReview({ rating: 5, comment: "x".repeat(REVIEW_COMMENT_MAX_LENGTH + 1) }),
+    "Comment must be 500 characters or fewer"
+  );
 });

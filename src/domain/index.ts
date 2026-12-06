@@ -37,7 +37,15 @@ export const paths = {
   dashboard: "/dashboard",
   users: "/admin/users",
   upload: "/photos/upload",
+  reviews: "/reviews",
+  review: "/review",
+  reviewEligibility: "/review-eligibility",
+  adminReviews: "/admin/reviews",
+  reviewVisibility: "/admin/review-visibility",
+  deleteReview: "/admin/delete-review",
 } as const;
+
+export const REVIEW_COMMENT_MAX_LENGTH = 500;
 
 export function validateLogin(input: { email: string; password: string }): string | null {
   const { email, password } = input;
@@ -89,5 +97,16 @@ export function validateCategory(input: {
   if (title == "") return "Please enter the product title";
   if (description == "") return "Please upload the product image";
   if (image == null) return "Please upload the Catergory image";
+  return null;
+}
+
+export function validateReview(input: {
+  rating: number;
+  comment?: string;
+}): string | null {
+  const { rating, comment } = input;
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return "Please select a rating";
+  if (comment && comment.length > REVIEW_COMMENT_MAX_LENGTH)
+    return `Comment must be ${REVIEW_COMMENT_MAX_LENGTH} characters or fewer`;
   return null;
 }

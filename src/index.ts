@@ -91,5 +91,23 @@ export function createClient(config: ClientConfig) {
     getDashboard: () => request("GET", paths.dashboard),
     getUsers: () => request("GET", paths.users),
     uploadPhoto: (formData: FormData) => request("POST", paths.upload, formData),
+    getReviews: (productId: unknown, limit?: number) =>
+      request(
+        "GET",
+        `${paths.reviews}?productId=${queryValue(productId)}` +
+          (limit != null ? `&limit=${queryValue(limit)}` : "")
+      ),
+    getReviewEligibility: (productId: unknown) =>
+      request("GET", `${paths.reviewEligibility}?productId=${queryValue(productId)}`),
+    submitReview: (productId: unknown, rating: number, comment?: string) =>
+      request("POST", paths.review, { productId, rating, comment }),
+    getAdminReviews: () => request("GET", paths.adminReviews),
+    setReviewVisibility: (id: unknown, hidden: boolean) =>
+      request(
+        "GET",
+        `${paths.reviewVisibility}?id=${queryValue(id)}&hidden=${queryValue(hidden)}`
+      ),
+    removeReview: (id: unknown) =>
+      request("GET", `${paths.deleteReview}?id=${queryValue(id)}`),
   };
 }

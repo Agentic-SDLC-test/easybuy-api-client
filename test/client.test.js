@@ -191,3 +191,40 @@ test("a rejected fetch rejects the call", async () => {
   await assert.rejects(() => client.getProducts(), /network down/);
   restore();
 });
+
+test("review methods use the review paths", async () => {
+  const calls = [];
+  const restore = installFetch(async (url, init) => {
+    calls.push({ url, init });
+    return { json: async () => ({ success: true }) };
+  });
+  const client = createClient({
+    baseUrl: "http://example.test",
+    getToken: async () => "jwt-1",
+    onUnauthorized: () => {},
+  });
+  await client.getReviews("p1", 20);
+  await client.getReviews("p1");
+  await client.getReviewEligibility("p1");
+  await client.submitReview("p1", 5, "great");
+  await client.getAdminReviews();
+  await client.setReviewVisibility("r1", true);
+  await client.removeReview("r1");
+  restore();
+  assert.deepEqual(
+    calls.map((c) => [c.init.method, c.url]),
+    [
+      ["GET", "http://example.test/reviews?productId=p1&limit=20"],
+      ["GET", "http://example.test/reviews?productId=p1"],
+      ["GET", "http://example.test/review-eligibility?productId=p1"],
+      ["POST", "http://example.test/review"],
+      ["GET", "http://example.test/admin/reviews"],
+      ["GET", "http://example.test/admin/review-visibility?id=r1&hidden=true"],
+      ["GET", "http://example.test/admin/delete-review?id=r1"],
+    ]
+  );
+  assert.equal(
+    calls[3].init.body,
+    JSON.stringify({ productId: "p1", rating: 5, comment: "great" })
+  );
+});
